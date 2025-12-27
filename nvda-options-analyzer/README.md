@@ -1,0 +1,192 @@
+# NVDA Options Trading Analysis System
+
+A Python-based options analysis system that uses Open Interest (OI) weighted averages to predict weekly closing prices and generate trading signals for NVDA options.
+
+## Features
+
+- **Options Chain Data Fetching**: Retrieves real-time options data from Yahoo Finance (with optional Tradier API support)
+- **OI-Weighted Price Predictions**: Calculates weighted average prices based on Open Interest to predict weekly closing prices
+- **Trading Signal Generation**: Identifies trading opportunities when spot price deviates from predicted values
+- **Strategy Builder**: Suggests butterfly and iron condor spread structures
+- **Risk Management**: Position sizing and portfolio risk controls
+- **Visualization**: Interactive charts showing OI distribution, P&L diagrams, and historical performance
+- **Alerts**: Telegram and Discord notifications for trading signals
+- **Backtesting**: Historical performance validation
+
+## Project Structure
+
+```
+nvda-options-analyzer/
+├── config/              # Configuration files
+├── src/                 # Source code
+│   ├── data/           # Data fetching and storage
+│   ├── analysis/       # OI calculations and predictions
+│   ├── strategy/       # Trade construction and risk management
+│   ├── visualization/  # Charts and graphs
+│   ├── notifications/  # Alert systems
+│   └── backtest/       # Backtesting engine
+├── scripts/            # Executable scripts
+├── data/               # Data storage
+├── tests/              # Unit tests
+└── notebooks/          # Jupyter notebooks for exploration
+```
+
+## Installation
+
+1. **Clone the repository** (or create the project directory):
+```bash
+cd nvda-options-analyzer
+```
+
+2. **Create a virtual environment**:
+```bash
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
+3. **Install dependencies**:
+```bash
+pip install -r requirements.txt
+```
+
+4. **Configure settings**:
+```bash
+cp config/settings.yaml.example config/settings.yaml
+# Edit config/settings.yaml with your API keys and preferences
+```
+
+## Quick Start
+
+### Run Daily Analysis
+
+```bash
+python scripts/run_analysis.py --symbol NVDA --verbose
+```
+
+This will:
+1. Fetch current NVDA options chain
+2. Calculate OI-weighted average predictions
+3. Generate trading signals
+4. Suggest butterfly/condor trades if signal exists
+5. Send notifications (if configured)
+6. Save data to database
+
+### Collect Historical Data
+
+```bash
+python scripts/collect_data.py --symbol NVDA --all-expirations
+```
+
+### Run Backtest
+
+```bash
+python scripts/backtest_strategy.py --start 2024-01-01 --end 2024-12-31
+```
+
+## How It Works
+
+### 1. OI-Weighted Average Calculation
+
+The system calculates weighted average strike prices based on Open Interest:
+
+- **Call Weighted Avg**: `Σ(strike × call_OI) / Σ(call_OI)`
+- **Put Weighted Avg**: `Σ(strike × put_OI) / Σ(put_OI)`
+- **All Weighted Avg**: `Σ(strike × total_OI) / Σ(total_OI)`
+
+The "All Weighted Avg" serves as the predicted closing price for the weekly expiration.
+
+### 2. Signal Generation
+
+Trading signals are generated when the spot price deviates significantly from the predicted price:
+
+- **Bullish Signal**: Spot < Predicted (stock is "cheap" relative to options market expectations)
+- **Bearish Signal**: Spot > Predicted (stock is "expensive")
+- **Neutral**: Deviation < 2%
+
+### 3. Strategy Construction
+
+When a signal is generated, the system suggests:
+- **Iron Butterfly**: For high-confidence predictions
+- **Iron Condor**: For wider predicted ranges
+
+Trades are optimized for:
+- Target reward/risk ratio (default: 3:1)
+- Minimum probability of profit
+- Account risk limits
+
+## Configuration
+
+Edit `config/settings.yaml`:
+
+```yaml
+trading:
+  default_symbol: "NVDA"
+  deviation_threshold: 0.02  # 2% deviation triggers signal
+  min_confidence: 0.6
+
+risk:
+  account_size: 10000
+  max_risk_per_trade_pct: 0.02  # Risk max 2% per trade
+
+notifications:
+  enabled: true
+  platform: "telegram"  # or "discord"
+```
+
+## API Keys
+
+### Telegram (Optional)
+1. Create a bot via [@BotFather](https://t.me/botfather)
+2. Get your chat ID from [@userinfobot](https://t.me/userinfobot)
+3. Add to `config/settings.yaml`
+
+### Tradier (Optional - Better Data)
+1. Sign up at [Tradier Developer](https://developer.tradier.com/)
+2. Get API key (free tier: 120 req/min)
+3. Add to `config/settings.yaml`
+
+## Development Roadmap
+
+- [x] Phase 1: Data Pipeline
+- [x] Phase 2: Analysis Engine
+- [x] Phase 3: Strategy Builder
+- [x] Phase 7.1: Daily Analysis Script
+- [ ] Phase 4: Visualization
+- [ ] Phase 5: Notifications
+- [ ] Phase 6: Backtesting
+- [ ] Phase 8: Testing
+
+## Disclaimer
+
+**This software is for educational purposes only.**
+
+- Options trading carries significant risk and is not suitable for all investors
+- Past performance does not guarantee future results
+- The predictions generated by this system are not financial advice
+- Always paper trade strategies before using real money
+- Consult with a licensed financial advisor before trading
+
+The developers are not responsible for any financial losses incurred from using this software.
+
+## Contributing
+
+Contributions welcome! Please:
+1. Fork the repository
+2. Create a feature branch
+3. Add tests for new functionality
+4. Submit a pull request
+
+## License
+
+MIT License - See LICENSE file for details
+
+## Support
+
+For issues and questions:
+- Open an issue on GitHub
+- Check the documentation in `/docs`
+- Review examples in `/notebooks`
+
+---
+
+**Built with Python 3.10+ | Target Platform: Local execution + Manual entry on Robinhood**

@@ -1,0 +1,41 @@
+# Core dependencies
+yfinance>=0.2.32
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Visualization
+matplotlib>=3.7.0
+plotly>=5.18.0
+seaborn>=0.12.0
+
+# Configuration
+pyyaml>=6.0
+
+# Data storage
+# sqlite3 is built-in to Python
+
+# HTTP requests
+requests>=2.31.0
+
+# Notifications
+python-telegram-bot>=20.0
+discord-webhook>=1.3.0
+
+# Scheduling
+schedule>=1.2.0
+
+# Options pricing (for Greeks calculations)
+py_vollib>=1.0.1
+scipy>=1.11.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Jupyter notebooks
+jupyter>=1.0.0
+ipykernel>=6.25.0
+
+# Utilities
+python-dateutil>=2.8.2
+pytz>=2023.3
